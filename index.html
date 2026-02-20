@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KoForeman QuickApply</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' }
+  </script>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+
+<div class="flex flex-col md:flex-row">
+
+  <!-- Sidebar -->
+  <aside class="bg-gray-800 md:w-64 p-4 space-y-2">
+    <h1 class="text-xl font-bold mb-4">KoForeman</h1>
+    <button onclick="showSection('personal')" class="w-full text-left p-2 rounded hover:bg-gray-700">Personal</button>
+    <button onclick="showSection('employment')" class="w-full text-left p-2 rounded hover:bg-gray-700">Employment</button>
+    <button onclick="showSection('education')" class="w-full text-left p-2 rounded hover:bg-gray-700">Education</button>
+    <button onclick="showSection('references')" class="w-full text-left p-2 rounded hover:bg-gray-700">References</button>
+    <button onclick="showSection('network')" class="w-full text-left p-2 rounded hover:bg-gray-700">Network</button>
+  </aside>
+
+  <!-- Main -->
+  <main class="flex-1 p-6 space-y-6">
+
+    <!-- PERSONAL -->
+    <section id="personal" class="section">
+      <h2 class="text-2xl font-bold mb-4">Personal Info</h2>
+      <div class="grid md:grid-cols-2 gap-4">
+        <input class="input" placeholder="First Name" id="firstName">
+        <input class="input" placeholder="Middle Name" id="middleName">
+        <input class="input" placeholder="Last Name" id="lastName">
+        <input class="input" placeholder="Phone" id="phone">
+        <input class="input" placeholder="Email" id="email">
+        <input class="input" placeholder="Address" id="address">
+        <input class="input" placeholder="City" id="city">
+        <input class="input" placeholder="State" id="state">
+        <input class="input" placeholder="Zip" id="zip">
+        <input class="input" placeholder="License #" id="license">
+        <input class="input" placeholder="DOT Medical #" id="dot">
+      </div>
+      <div class="mt-4 space-x-2">
+        <button onclick="savePersonal()" class="btn">Save</button>
+        <button onclick="copySection('personal')" class="btn-blue">Copy All</button>
+      </div>
+    </section>
+
+    <!-- EMPLOYMENT -->
+    <section id="employment" class="section hidden">
+      <h2 class="text-2xl font-bold mb-4">Employment</h2>
+
+      <div id="jobsContainer" class="space-y-4"></div>
+
+      <div class="space-x-2 mt-4">
+        <button onclick="addJob()" class="btn">Add Job</button>
+        <button onclick="toggleCopyMode()" class="btn-blue">Toggle Copy Mode</button>
+      </div>
+
+      <div id="copyControls" class="hidden mt-4 space-x-2">
+        <button onclick="prevJob()" class="btn">Prev</button>
+        <button onclick="nextJob()" class="btn">Next</button>
+      </div>
+    </section>
+
+    <!-- EDUCATION -->
+    <section id="education" class="section hidden">
+      <h2 class="text-2xl font-bold mb-4">Education</h2>
+      <input class="input mb-2" placeholder="School Name" id="schoolName">
+      <input class="input mb-2" placeholder="Degree" id="degree">
+      <input class="input mb-2" placeholder="Year Graduated" id="gradYear">
+      <div class="space-x-2">
+        <button onclick="saveEducation()" class="btn">Save</button>
+        <button onclick="copySection('education')" class="btn-blue">Copy All</button>
+      </div>
+    </section>
+
+    <!-- REFERENCES -->
+    <section id="references" class="section hidden">
+      <h2 class="text-2xl font-bold mb-4">References</h2>
+      <div id="refContainer" class="space-y-4"></div>
+      <button onclick="addReference()" class="btn mt-2">Add Reference</button>
+    </section>
+
+    <!-- NETWORK -->
+    <section id="network" class="section hidden">
+      <h2 class="text-2xl font-bold mb-4">Network</h2>
+      <div id="networkContainer"></div>
+    </section>
+
+  </main>
+</div>
+
+<style>
+.input {
+  @apply bg-gray-800 p-2 rounded w-full;
+}
+.btn {
+  @apply bg-gray-700 px-4 py-2 rounded hover:bg-gray-600;
+}
+.btn-blue {
+  @apply bg-blue-600 px-4 py-2 rounded hover:bg-blue-500;
+}
+</style>
+
+<script>
+let currentJobIndex = 0;
+let copyMode = false;
+
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+
+function savePersonal() {
+  const data = {};
+  document.querySelectorAll('#personal input').forEach(i => data[i.id] = i.value);
+  localStorage.setItem('personal', JSON.stringify(data));
+  alert("Saved");
+}
+
+function saveEducation() {
+  const data = {
+    schoolName: schoolName.value,
+    degree: degree.value,
+    gradYear: gradYear.value
+  };
+  localStorage.setItem('education', JSON.stringify(data));
+  alert("Saved");
+}
+
+function copySection(id) {
+  const inputs = document.querySelectorAll(`#${id} input`);
+  let text = "";
+  inputs.forEach(i => text += i.value + "\n");
+  navigator.clipboard.writeText(text);
+  alert("Copied");
+}
+
+function addJob() {
+  const container = document.getElementById('jobsContainer');
+  const div = document.createElement('div');
+  div.className = "bg-gray-800 p-4 rounded";
+  div.innerHTML = `
+    <input class="input mb-2" placeholder="Company Name">
+    <input class="input mb-2" placeholder="Position">
+    <input class="input mb-2" placeholder="Start Year">
+    <input class="input mb-2" placeholder="End Year">
+  `;
+  container.appendChild(div);
+}
+
+function toggleCopyMode() {
+  copyMode = !copyMode;
+  document.getElementById('copyControls').classList.toggle('hidden');
+}
+
+function nextJob() {
+  const jobs = document.querySelectorAll('#jobsContainer > div');
+  if (currentJobIndex < jobs.length - 1) currentJobIndex++;
+  updateJobView();
+}
+
+function prevJob() {
+  if (currentJobIndex > 0) currentJobIndex--;
+  updateJobView();
+}
+
+function updateJobView() {
+  const jobs = document.querySelectorAll('#jobsContainer > div');
+  jobs.forEach((job, i) => {
+    job.style.display = i === currentJobIndex ? 'block' : 'none';
+  });
+}
+
+function addReference() {
+  const container = document.getElementById('refContainer');
+  const div = document.createElement('div');
+  div.className = "bg-gray-800 p-4 rounded";
+  div.innerHTML = `
+    <input class="input mb-2" placeholder="Name">
+    <input class="input mb-2" placeholder="Relationship">
+    <input class="input mb-2" placeholder="Phone">
+  `;
+  container.appendChild(div);
+}
+</script>
+
+</body>
+</html>
